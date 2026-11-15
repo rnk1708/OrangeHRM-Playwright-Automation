@@ -49,14 +49,18 @@ class CommanMethods {
     }
 
     static async selectDropdown(locator, optionLocator, value) {
-        await CommanMethods.click(locator);
+    await CommanMethods.click(locator);
 
-        const escapedValue = String(value).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const option = optionLocator.filter({ hasText: new RegExp(`^\\s*${escapedValue}\\s*$`) });
+    // TEMPORARY DIAGNOSTIC
+    const availableOptions = (await optionLocator.filter({ visible: true }).allTextContents()).map(option => option.trim()).filter(Boolean);
+   // console.log(`[Dropdown Debug] Requested="${value}" | Available=${JSON.stringify(availableOptions)}`);
 
-        await expect(option).toHaveCount(1, { timeout: 10000 });
-        await CommanMethods.click(option);
-    }
+    const escapedValue = String(value).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const option = optionLocator.filter({ hasText: new RegExp(`^\\s*${escapedValue}\\s*$`) });
+
+    await expect(option).toHaveCount(1, { timeout: 10000 });
+    await CommanMethods.click(option);
+}
 
     static async getText(locator) {
         await expect(locator).toBeVisible();

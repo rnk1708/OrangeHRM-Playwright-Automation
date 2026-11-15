@@ -1,3 +1,4 @@
+const AppConstants = require('../constants/AppConstants');
 const { test: base, expect } = require('@playwright/test');
 
 const LoginPage = require('../pages/LoginPage');
@@ -25,14 +26,25 @@ const test = base.extend({
     },
 
     login: async ({ loginPage, loginData, dashboardPage }, use) => {
-        const login = async () => {
-            await loginPage.login(loginData.validUser.username, loginData.validUser.password);
-            await expect(loginPage.page).toHaveURL(/\/dashboard\/index/);
-            await expect(dashboardPage.dashboardHeading).toBeVisible();
-        };
 
-        await use(login);
-    },
+    const login = async () => {
+
+        // Always navigate to login page before entering credentials
+        await loginPage.navigate(AppConstants.BASE_URL);
+
+        // Perform login
+        await loginPage.login(loginData.validUser.username,loginData.validUser.password);
+
+        // Verify successful authentication
+        await expect(loginPage.page).toHaveURL(/\/dashboard\/index/);
+
+        await expect(dashboardPage.dashboardHeading).toBeVisible();
+
+    };
+
+    await use(login);
+
+},
 
     dashboardPage: async ({ page }, use) => {
         const dashboardPage = new DashboardPage(page);

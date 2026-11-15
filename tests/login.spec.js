@@ -11,12 +11,15 @@ const AppConstants = require('../constants/AppConstants');
 test.describe('SmokeTests', () => {
 
     // L01
-    test('L01 - Verify Login Page Availability', async ({ page }) => {
+test('L01 - Verify Login Page Availability', async ({ loginPage }) => {
 
-        await expect(page).toHaveURL(AppConstants.BASE_URL);
-        await expect(page).toHaveTitle('OrangeHRM');
+    await loginPage.navigate(AppConstants.BASE_URL);
 
-    });
+    await expect(loginPage.page).toHaveURL(AppConstants.BASE_URL);
+
+    await expect(loginPage.page).toHaveTitle('OrangeHRM');
+
+});
 
     // L02
     test('L02 - Verify Login Page Controls and Password Masking', async ({ loginPage }) => {

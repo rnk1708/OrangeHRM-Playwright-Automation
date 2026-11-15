@@ -12,7 +12,7 @@ const addHooks = (test) => {
         console.log('Opening Application ....');
         await CommanMethods.navigate(page, AppConstants.BASE_URL);
         await expect(page.getByPlaceholder('Username')).toBeVisible({ timeout: 20000 });
-    });
+    }); 
 
     test.afterEach(async ({ page }, testInfo) => {
         console.log(`Completed: ${testInfo.title} | status: ${testInfo.status}`);
