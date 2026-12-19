@@ -15,37 +15,54 @@ class LoginPage {
         let lastError;
         let lastResponse;
 
-        // The public demo can occasionally return a blank page. Retry navigation
-        // a limited number of times before reporting the actual page state.
-        for (let attempt = 1; attempt <= 3; attempt++) {
+        // Keep the complete recovery path within the configured 60-second test timeout.
+        // Two bounded attempts are preferable to a single 60-second navigation wait.
+        for (let attempt = 1; attempt <= 2; attempt++) {
             try {
-                lastResponse = await CommanMethods.navigate(this.page, url);
+                lastResponse = await CommanMethods.navigate(this.page, url, {
+                    timeout: 15000,
+                    waitUntil: 'commit'
+                });
 
-                await CommanMethods.checkTextBoxEnabled(this.username, 12000);
-                await CommanMethods.checkTextBoxEnabled(this.password, 5000);
-                await CommanMethods.checkButtonEnabled(this.loginButton, 5000);
+                // Wait for the login form controls together so a slow public demo
+                // does not consume three separate locator timeouts.
+                await Promise.all([
+                    this.username.waitFor({ state: 'visible', timeout: 6000 }),
+                    this.password.waitFor({ state: 'visible', timeout: 6000 }),
+                    this.loginButton.waitFor({ state: 'visible', timeout: 6000 })
+                ]);
+
+                const controlsEnabled = await Promise.all([
+                    this.username.isEnabled(),
+                    this.password.isEnabled(),
+                    this.loginButton.isEnabled()
+                ]);
+
+                if (controlsEnabled.some(enabled => !enabled)) {
+                    throw new Error('One or more login form controls are disabled.');
+                }
 
                 return lastResponse;
             } catch (error) {
                 lastError = error;
 
-                if (attempt < 3) {
+                if (attempt < 2) {
                     console.warn(
                         'OrangeHRM login navigation attempt ' + attempt +
-                        ' did not become ready. Retrying...'
+                        ' did not become ready. Retrying once...'
                     );
-                    await this.page.waitForTimeout(1000 * attempt);
+                    await this.page.waitForTimeout(1000);
                 }
             }
         }
 
         const pageTitle = await this.page.title().catch(() => 'Unavailable');
         const pageText = await this.page.locator('body')
-            .innerText({ timeout: 3000 })
+            .innerText({ timeout: 2000 })
             .catch(() => 'Page body was unavailable');
 
         throw new Error(
-            'OrangeHRM login page did not become ready after 3 attempts. ' +
+            'OrangeHRM login page did not become ready after 2 bounded attempts. ' +
             'URL: ' + this.page.url() +
             ' | HTTP status: ' + (lastResponse ? lastResponse.status() : 'No response') +
             ' | Title: ' + pageTitle +
