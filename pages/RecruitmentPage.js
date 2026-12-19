@@ -370,7 +370,7 @@ class RecruitmentPage {
         return this.candidateRows.filter({ has: this.page.getByText(candidateName, { exact: true }) }).first();
     }
 
-    async verifyCandidateRow(candidateName, vacancy, status) {
+    async verifyCandidateRow(candidateName, vacancy) {
         const row = await this.getCandidateRowByName(candidateName);
 
         await expect(row).toBeVisible();
