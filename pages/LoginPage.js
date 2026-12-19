@@ -74,16 +74,21 @@ class LoginPage {
     async ensureLoginPageReady(url) {
         const currentURL = this.page.url();
         const isLoginURL = currentURL.includes('/auth/login');
-        const isUsernameVisible = await this.username.isVisible().catch(() => false);
 
-        if (isLoginURL && isUsernameVisible) {
+        const [usernameVisible, passwordVisible, loginButtonVisible] = await Promise.all([
+            this.username.isVisible().catch(() => false),
+            this.password.isVisible().catch(() => false),
+            this.loginButton.isVisible().catch(() => false)
+        ]);
+
+        if (isLoginURL && usernameVisible && passwordVisible && loginButtonVisible) {
             return;
         }
 
         console.warn(
-            'Login page is not ready. Current URL: ' +
+            'Login page is not fully ready. Current URL: ' +
             currentURL +
-            '. Navigating to the login page again.'
+            '. Recovering through bounded navigation.'
         );
 
         await this.navigate(url);
