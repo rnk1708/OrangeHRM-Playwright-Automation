@@ -176,22 +176,40 @@ class RecruitmentPage {
         await CommanMethods.click(this.formVacancyDropdown);
 
         const visibleOptions = this.page.locator('.oxd-select-option:visible');
-        await expect(visibleOptions.first()).toBeVisible({ timeout: 10000 });
 
-        const availableVacancies = (await visibleOptions.allTextContents())
-            .map(option => option.trim())
-            .filter(option =>
-                option &&
-                !/^--\s*select\s*--$/i.test(option) &&
-                !/no records found/i.test(option)
-            );
+        const getAvailableVacancies = async () => {
+            return (await visibleOptions.allTextContents())
+                .map(option => option.trim())
+                .filter(option =>
+                    option &&
+                    !/^--\s*select\s*--$/i.test(option) &&
+                    !/no records found/i.test(option)
+                );
+        };
 
-        if (availableVacancies.length === 0) {
+        // Wait for real vacancy options, not only the initial "-- Select --" placeholder.
+        try {
+            await expect.poll(
+                async () => (await getAvailableVacancies()).length,
+                {
+                    timeout: 15000,
+                    message: 'Waiting for active vacancy options to load'
+                }
+            ).toBeGreaterThan(0);
+        } catch (error) {
+            const dropdownText = (await visibleOptions.allTextContents())
+                .map(option => option.trim())
+                .filter(Boolean)
+                .join(' | ');
+
             throw new Error(
-                'No active vacancies are available in the OrangeHRM demo. ' +
-                'The Recruitment candidate form requires at least one active vacancy.'
+                'No active vacancies became available in the OrangeHRM demo. ' +
+                'Dropdown content: ' + (dropdownText || 'No visible options') +
+                '. The Recruitment candidate form requires at least one active vacancy.'
             );
         }
+
+        const availableVacancies = await getAvailableVacancies();
 
         const preferred = String(preferredVacancy || '').trim();
         const selectedVacancy = availableVacancies.find(
