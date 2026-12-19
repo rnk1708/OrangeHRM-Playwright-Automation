@@ -354,7 +354,7 @@ class RecruitmentPage {
         await expect(this.contactValidationMessage).toHaveText('Allows numbers and only + - / ( )');
     }
 
-    async verifyCandidateDetail(candidateName, vacancy, status) {
+    async verifyCandidateDetail(candidateName, vacancy) {
         await expect(this.applicationStageHeading).toBeVisible();
         await expect(this.page.getByText(candidateName, { exact: true }).first()).toBeVisible();
 
@@ -362,9 +362,8 @@ class RecruitmentPage {
             await expect(this.page.getByText(vacancy, { exact: true }).first()).toBeVisible();
         }
 
-        if (status) {
-            await expect(this.page.getByText(`Status: ${status}`, { exact: true })).toBeVisible();
-        }
+        // The Application Stage detail view does not expose the candidate
+        // status as a "Status: ..." label. Status is verified in the list row.
     }
 
     async getCandidateRowByName(candidateName) {
