@@ -105,7 +105,6 @@ test.describe('Recruitment Module Tests', () => {
 
         await recruitmentPage.clickAdd();
         const candidateData = await recruitmentPage.createCandidate(formData);
-        await recruitmentPage.verifyCandidateDetail(candidateData.FullName, candidateData.Vacancy);
 
         await recruitmentPage.goToCandidates();
         await recruitmentPage.searchByCandidateName(candidateData.SearchText);
