@@ -1,4 +1,5 @@
 const { test: base, expect } = require('@playwright/test');
+const AppConstants = require('../constants/AppConstants');
 
 const LoginPage = require('../pages/LoginPage');
 const DashboardPage = require('../pages/DashboardPage');
@@ -27,7 +28,9 @@ const test = base.extend({
     login: async ({ loginPage, loginData, dashboardPage }, use) => {
         const login = async () => {
 
-            // Login page is already opened by the global beforeEach hook.
+            // Reuse the page opened by beforeEach. Recover only if it is not ready.
+            await loginPage.ensureLoginPageReady(AppConstants.BASE_URL);
+
             await loginPage.login(
                 loginData.validUser.username,
                 loginData.validUser.password
