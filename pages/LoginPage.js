@@ -12,8 +12,27 @@ class LoginPage {
     }
 
     async navigate(url) {
-        await CommanMethods.navigate(this.page, url);
-        await CommanMethods.checkTextBoxEnabled(this.username, 20000);
+        const response = await CommanMethods.navigate(this.page, url);
+
+        try {
+            await CommanMethods.checkTextBoxEnabled(this.username, 25000);
+            await CommanMethods.checkTextBoxEnabled(this.password, 10000);
+            await CommanMethods.checkButtonEnabled(this.loginButton, 10000);
+        } catch (error) {
+            const pageTitle = await this.page.title().catch(() => 'Unavailable');
+            const pageText = await this.page.locator('body')
+                .innerText({ timeout: 3000 })
+                .catch(() => 'Page body was unavailable');
+
+            throw new Error(
+                'OrangeHRM login page did not become ready. ' +
+                'URL: ' + this.page.url() +
+                ' | HTTP status: ' + (response ? response.status() : 'No response') +
+                ' | Title: ' + pageTitle +
+                ' | Page text: ' + pageText.slice(0, 400) +
+                ' | Original error: ' + error.message
+            );
+        }
     }
 
     async reload() {
