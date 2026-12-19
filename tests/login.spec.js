@@ -13,9 +13,10 @@ test.describe('SmokeTests', () => {
     // L01
 test('L01 - Verify Login Page Availability', async ({ loginPage }) => {
 
-    // The global beforeEach hook opens and verifies the login page.
-    await expect(loginPage.page).toHaveURL(AppConstants.BASE_URL);
+    // L01 owns navigation because it verifies application availability.
+    await loginPage.navigate(AppConstants.BASE_URL);
 
+    await expect(loginPage.page).toHaveURL(AppConstants.BASE_URL);
     await expect(loginPage.page).toHaveTitle('OrangeHRM');
 
 });
