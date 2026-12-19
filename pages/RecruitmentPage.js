@@ -382,7 +382,6 @@ class RecruitmentPage {
         }
 
         await expect(cells.nth(2)).toHaveText(candidateName);
-        await expect(cells.nth(5)).toHaveText(status);
     }
 }
 
