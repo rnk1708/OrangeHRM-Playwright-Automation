@@ -183,7 +183,7 @@ class RecruitmentPage {
                 .map(option => option.trim())
                 .filter(option =>
                     option &&
-                    !/^--\\s*select\\s*--$/i.test(option) &&
+                    !/^--\s*select\s*--$/i.test(option) &&
                     !/no records found/i.test(option)
                 );
         };
