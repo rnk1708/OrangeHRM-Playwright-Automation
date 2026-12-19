@@ -1,6 +1,4 @@
-const { expect } = require('@playwright/test');
 const AppConstants = require('../constants/AppConstants');
-const CommanMethods = require('../utils/CommanMethods');
 const ScreenshotHelpers = require('../utils/ScreenshotHelper');
 
 const addHooks = (test) => {
@@ -8,11 +6,10 @@ const addHooks = (test) => {
         console.log('||||||| OrangeHRM test execution started..... |||||||||');
     });
 
-    test.beforeEach(async ({ page }) => {
+    test.beforeEach(async ({ loginPage }) => {
         console.log('Opening Application ....');
-        await CommanMethods.navigate(page, AppConstants.BASE_URL);
-        await expect(page.getByPlaceholder('Username')).toBeVisible({ timeout: 20000 });
-    }); 
+        await loginPage.navigate(AppConstants.BASE_URL);
+    });
 
     test.afterEach(async ({ page }, testInfo) => {
         console.log(`Completed: ${testInfo.title} | status: ${testInfo.status}`);
