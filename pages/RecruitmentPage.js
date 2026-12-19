@@ -176,40 +176,38 @@ class RecruitmentPage {
         await CommanMethods.click(this.formVacancyDropdown);
 
         const visibleOptions = this.page.locator('.oxd-select-option:visible');
+        const noRecordsMessage = this.page.getByText('No Records Found', { exact: true }).last();
 
         const getAvailableVacancies = async () => {
             return (await visibleOptions.allTextContents())
                 .map(option => option.trim())
                 .filter(option =>
                     option &&
-                    !/^--\s*select\s*--$/i.test(option) &&
+                    !/^--\\s*select\\s*--$/i.test(option) &&
                     !/no records found/i.test(option)
                 );
         };
 
-        // Wait for real vacancy options, not only the initial "-- Select --" placeholder.
-        try {
-            await expect.poll(
-                async () => (await getAvailableVacancies()).length,
-                {
-                    timeout: 15000,
-                    message: 'Waiting for active vacancy options to load'
-                }
-            ).toBeGreaterThan(0);
-        } catch (error) {
-            const dropdownText = (await visibleOptions.allTextContents())
-                .map(option => option.trim())
-                .filter(Boolean)
-                .join(' | ');
-
-            throw new Error(
-                'No active vacancies became available in the OrangeHRM demo. ' +
-                'Dropdown content: ' + (dropdownText || 'No visible options') +
-                '. The Recruitment candidate form requires at least one active vacancy.'
-            );
-        }
+        // Wait until the dropdown finishes loading: options or an explicit empty state.
+        await expect.poll(
+            async () => {
+                const available = await getAvailableVacancies();
+                if (available.length > 0) return 'available';
+                if (await noRecordsMessage.isVisible().catch(() => false)) return 'empty';
+                return 'loading';
+            },
+            { timeout: 15000, message: 'Waiting for vacancy dropdown to finish loading' }
+        ).not.toBe('loading');
 
         const availableVacancies = await getAvailableVacancies();
+
+        // Vacancy is optional on the Add Candidate form. Keep it unassigned if
+        // the public demo currently has no active vacancies.
+        if (availableVacancies.length === 0) {
+            await this.page.keyboard.press('Escape').catch(() => {});
+            console.warn('No active vacancies are available. Continuing with the optional Vacancy field unassigned.');
+            return null;
+        }
 
         const preferred = String(preferredVacancy || '').trim();
         const selectedVacancy = availableVacancies.find(
@@ -217,10 +215,7 @@ class RecruitmentPage {
         ) || availableVacancies[0];
 
         if (preferred && selectedVacancy.toLowerCase() !== preferred.toLowerCase()) {
-            console.warn(
-                'Configured vacancy "' + preferred +
-                '" is not available. Using "' + selectedVacancy + '" instead.'
-            );
+            console.warn('Configured vacancy "' + preferred + '" is not available. Using "' + selectedVacancy + '" instead.');
         }
 
         const selectedOption = visibleOptions.getByText(selectedVacancy, { exact: true });
@@ -315,7 +310,13 @@ class RecruitmentPage {
         await expect(this.firstName).toHaveValue(data.FirstName);
         await expect(this.middleName).toHaveValue(data.MiddleName);
         await expect(this.lastName).toHaveValue(data.LastName);
-        await expect(this.formVacancyDisplay).toHaveText(data.Vacancy);
+
+        if (data.Vacancy) {
+            await expect(this.formVacancyDisplay).toHaveText(data.Vacancy);
+        } else {
+            await expect(this.formVacancyDisplay).toHaveText('-- Select --');
+        }
+
         await expect(this.formEmail).toHaveValue(data.Email);
         await expect(this.formContactNumber).toHaveValue(data.ContactNumber);
         await expect(this.formKeywords).toHaveValue(data.Keywords);
@@ -376,7 +377,11 @@ class RecruitmentPage {
         await expect(row).toBeVisible();
 
         const cells = row.locator('.oxd-table-cell');
-        await expect(cells.nth(1)).toHaveText(vacancy);
+
+        if (vacancy) {
+            await expect(cells.nth(1)).toHaveText(vacancy);
+        }
+
         await expect(cells.nth(2)).toHaveText(candidateName);
         await expect(cells.nth(5)).toHaveText(status);
     }
