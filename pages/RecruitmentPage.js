@@ -172,8 +172,44 @@ class RecruitmentPage {
         await CommanMethods.type(this.lastName, value);
     }
 
-    async selectFormVacancy(value) {
-        await CommanMethods.selectDropdown(this.formVacancyDropdown, this.dropdownOptions, value);
+    async selectFormVacancy(preferredVacancy) {
+        await CommanMethods.click(this.formVacancyDropdown);
+
+        const visibleOptions = this.page.locator('.oxd-select-option:visible');
+        await expect(visibleOptions.first()).toBeVisible({ timeout: 10000 });
+
+        const availableVacancies = (await visibleOptions.allTextContents())
+            .map(option => option.trim())
+            .filter(option =>
+                option &&
+                !/^--\s*select\s*--$/i.test(option) &&
+                !/no records found/i.test(option)
+            );
+
+        if (availableVacancies.length === 0) {
+            throw new Error(
+                'No active vacancies are available in the OrangeHRM demo. ' +
+                'The Recruitment candidate form requires at least one active vacancy.'
+            );
+        }
+
+        const preferred = String(preferredVacancy || '').trim();
+        const selectedVacancy = availableVacancies.find(
+            vacancy => vacancy.toLowerCase() === preferred.toLowerCase()
+        ) || availableVacancies[0];
+
+        if (preferred && selectedVacancy.toLowerCase() !== preferred.toLowerCase()) {
+            console.warn(
+                'Configured vacancy "' + preferred +
+                '" is not available. Using "' + selectedVacancy + '" instead.'
+            );
+        }
+
+        const selectedOption = visibleOptions.getByText(selectedVacancy, { exact: true });
+        await expect(selectedOption).toHaveCount(1);
+        await CommanMethods.click(selectedOption);
+
+        return selectedVacancy;
     }
 
     async fillEmail(value) {
@@ -238,7 +274,10 @@ class RecruitmentPage {
         await this.fillMiddleName(data.MiddleName);
         await this.fillLastName(data.LastName);
 
-        if (data.Vacancy) await this.selectFormVacancy(data.Vacancy);
+        const selectedVacancy = data.Vacancy
+            ? await this.selectFormVacancy(data.Vacancy)
+            : data.Vacancy;
+
         await this.fillEmail(data.Email);
 
         if (data.ContactNumber) await this.fillContactNumber(data.ContactNumber);
@@ -250,6 +289,8 @@ class RecruitmentPage {
         if (String(data.Consent).toLowerCase() === 'true') {
             await this.checkConsent();
         }
+
+        return { ...data, Vacancy: selectedVacancy };
     }
 
     async verifyFormData(data) {
@@ -275,8 +316,9 @@ class RecruitmentPage {
     }
 
     async createCandidate(data) {
-        await this.fillCandidateForm(data);
+        const candidateData = await this.fillCandidateForm(data);
         await this.saveCandidate();
+        return candidateData;
     }
 
     async verifyRequiredValidationCount(expectedCount) {
