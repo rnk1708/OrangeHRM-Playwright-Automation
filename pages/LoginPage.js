@@ -12,27 +12,46 @@ class LoginPage {
     }
 
     async navigate(url) {
-        const response = await CommanMethods.navigate(this.page, url);
+        let lastError;
+        let lastResponse;
 
-        try {
-            await CommanMethods.checkTextBoxEnabled(this.username, 25000);
-            await CommanMethods.checkTextBoxEnabled(this.password, 10000);
-            await CommanMethods.checkButtonEnabled(this.loginButton, 10000);
-        } catch (error) {
-            const pageTitle = await this.page.title().catch(() => 'Unavailable');
-            const pageText = await this.page.locator('body')
-                .innerText({ timeout: 3000 })
-                .catch(() => 'Page body was unavailable');
+        // The public demo can occasionally return a blank page. Retry navigation
+        // a limited number of times before reporting the actual page state.
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                lastResponse = await CommanMethods.navigate(this.page, url);
 
-            throw new Error(
-                'OrangeHRM login page did not become ready. ' +
-                'URL: ' + this.page.url() +
-                ' | HTTP status: ' + (response ? response.status() : 'No response') +
-                ' | Title: ' + pageTitle +
-                ' | Page text: ' + pageText.slice(0, 400) +
-                ' | Original error: ' + error.message
-            );
+                await CommanMethods.checkTextBoxEnabled(this.username, 12000);
+                await CommanMethods.checkTextBoxEnabled(this.password, 5000);
+                await CommanMethods.checkButtonEnabled(this.loginButton, 5000);
+
+                return lastResponse;
+            } catch (error) {
+                lastError = error;
+
+                if (attempt < 3) {
+                    console.warn(
+                        'OrangeHRM login navigation attempt ' + attempt +
+                        ' did not become ready. Retrying...'
+                    );
+                    await this.page.waitForTimeout(1000 * attempt);
+                }
+            }
         }
+
+        const pageTitle = await this.page.title().catch(() => 'Unavailable');
+        const pageText = await this.page.locator('body')
+            .innerText({ timeout: 3000 })
+            .catch(() => 'Page body was unavailable');
+
+        throw new Error(
+            'OrangeHRM login page did not become ready after 3 attempts. ' +
+            'URL: ' + this.page.url() +
+            ' | HTTP status: ' + (lastResponse ? lastResponse.status() : 'No response') +
+            ' | Title: ' + pageTitle +
+            ' | Page text: ' + pageText.slice(0, 400) +
+            ' | Last error: ' + (lastError ? lastError.message : 'Unknown navigation error')
+        );
     }
 
     async ensureLoginPageReady(url) {
