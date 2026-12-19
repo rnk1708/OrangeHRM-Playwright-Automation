@@ -66,14 +66,17 @@ test.describe('Recruitment Module Tests', () => {
         await recruitmentPage.fillFirstName(formData.FirstName);
         await recruitmentPage.fillMiddleName(formData.MiddleName);
         await recruitmentPage.fillLastName(formData.LastName);
-        await recruitmentPage.selectFormVacancy(formData.Vacancy);
+        const selectedVacancy = await recruitmentPage.selectFormVacancy(formData.Vacancy);
         await recruitmentPage.fillEmail(formData.Email);
         await recruitmentPage.fillContactNumber(formData.ContactNumber);
         await recruitmentPage.fillKeywords(formData.Keywords);
         await recruitmentPage.selectTodayDate();
         await recruitmentPage.fillNotes(formData.Notes);
         await recruitmentPage.checkConsent();
-        await recruitmentPage.verifyFormData(formData);
+        await recruitmentPage.verifyFormData({
+            ...formData,
+            Vacancy: selectedVacancy
+        });
     });
 
     test('R05 - Verify Candidate Resume Upload Functionality @Recruitment @Regression', async ({ login, dashboardPage, recruitmentPage }) => {
@@ -101,12 +104,12 @@ test.describe('Recruitment Module Tests', () => {
         await dashboardPage.clickRecruitment();
 
         await recruitmentPage.clickAdd();
-        await recruitmentPage.createCandidate(formData);
-        await recruitmentPage.verifyCandidateDetail(formData.FullName, formData.Vacancy, formData.Status);
+        const candidateData = await recruitmentPage.createCandidate(formData);
+        await recruitmentPage.verifyCandidateDetail(candidateData.FullName, candidateData.Vacancy, candidateData.Status);
 
         await recruitmentPage.goToCandidates();
-        await recruitmentPage.searchByCandidateName(formData.SearchText);
+        await recruitmentPage.searchByCandidateName(candidateData.SearchText);
         await recruitmentPage.searchCandidates();
-        await recruitmentPage.verifyCandidateRow(formData.FullName, formData.Vacancy, formData.Status);
+        await recruitmentPage.verifyCandidateRow(candidateData.FullName, candidateData.Vacancy, candidateData.Status);
     });
 });
