@@ -1,322 +1,162 @@
-\# OrangeHRM Playwright Automation Framework
+# OrangeHRM Playwright Automation Framework
 
+A UI test automation project built with **Playwright, JavaScript, and the Page Object Model (POM)** to validate selected workflows in the OrangeHRM web application.
 
-
-A UI test automation project built with \*\*Playwright, JavaScript, and the Page Object Model (POM)\*\* to validate key workflows in the OrangeHRM web application.
-
-
-
-\## Project Overview
-
-
+## Project Overview
 
 This project automates functional, regression, smoke, negative-validation, and security-related UI scenarios against the OrangeHRM open-source demo application.
 
+**Application under test:** [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com/web/index.php/auth/login)
 
+## Technology Stack
 
-\*\*Application under test:\*\* \[OrangeHRM Demo](https://opensource-demo.orangehrmlive.com/web/index.php/auth/login)
+- **Language:** JavaScript
+- **Automation:** Playwright Test
+- **Design pattern:** Page Object Model (POM)
+- **Test data:** Excel workbooks and JSON files
+- **Reporting:** Playwright HTML Reporter and Allure Playwright Reporter
+- **Version control:** Git and GitHub
 
-
-
-\## Technology Stack
-
-
-
-\- \*\*Language:\*\* JavaScript
-
-\- \*\*Automation:\*\* Playwright Test
-
-\- \*\*Design pattern:\*\* Page Object Model (POM)
-
-\- \*\*Test data:\*\* Excel workbooks and JSON files
-
-\- \*\*Reporting:\*\* Playwright HTML Reporter and Allure Playwright Reporter
-
-\- \*\*Version control:\*\* Git and GitHub
-
-
-
-\## Framework Architecture
-
-
+## Framework Architecture
 
 The framework separates test scenarios, page interactions, reusable utilities, test data, and configuration to improve maintainability and reusability.
 
-
-
 ```text
-
 OrangeHRMS/
-
 ├── constants/       # Application URLs and constants
-
 ├── fixtures/        # Custom Playwright fixtures and login workflow
-
 ├── hooks/           # Shared test setup and teardown
-
 ├── pages/           # Page Object Model classes
-
 ├── tests/           # Automated test specifications
-
 ├── testdata/        # Excel, JSON, and resume test data
-
 ├── utils/           # Reusable methods, readers, and helpers
-
 ├── Suite-Documents/ # Test design and framework documentation
-
 ├── playwright.config.js
-
 ├── package.json
-
 ├── package-lock.json
-
 └── .gitignore
-
 ```
 
+## Modules and Test Coverage
 
-
-\## Modules and Test Coverage
-
-
-
-The project contains \*\*33 test cases across four modules\*\*.
-
-
+The project contains **33 documented test cases across four modules**.
 
 | Module | Test Cases | Coverage |
-
 |---|---:|---|
-
 | Login | 10 | Login UI, authentication, validation, navigation, and security-related checks |
-
 | Admin | 7 | User management, search, creation, validation, editing, and deletion |
-
 | Recruitment | 6 | Candidate search, form validation, input controls, resume upload, and candidate creation |
-
 | My Info | 10 | Personal details, validation, contact details, section navigation, and related forms |
+| **Total** | **33** | |
 
-| \*\*Total\*\* | \*\*33\*\* | |
+Four Admin cases currently use Playwright's `test.fixme` marker and are intentionally skipped.
 
+## Latest Recorded Full-Suite Result
 
+**Execution date:** 19 December 2026  
+**Browser:** Chromium  
+**Command:** `npx playwright test --project=chromium --workers=1`  
+**Reported duration:** 11.2 minutes
 
-Four Admin cases currently use Playwright's `test.fixme` marker and are skipped intentionally.
+| Result | Count | Details |
+|---|---:|---|
+| Passed | **28** | Test cases passed in the full-suite run |
+| Failed | **1** | L01 – Verify Login Page Availability |
+| Skipped | **4** | Four Admin cases marked with `test.fixme` |
+| **Total** | **33** | |
 
+This is the final recorded result for the current framework baseline. The suite is **not fully green**: L01 is the one reported failure. The remaining 28 tests passed, and four Admin cases were intentionally skipped. The result reflects this specific execution against the public OrangeHRM demo; it should not be represented as a 100% pass.
 
+## Prerequisites
 
-\## Prerequisites
+- Node.js and npm
+- Git
+- A supported browser installed by Playwright
+- Internet access to reach the OrangeHRM demo application
 
-
-
-\- Node.js and npm
-
-\- Git
-
-\- A supported browser installed by Playwright
-
-\- Internet access to reach the OrangeHRM demo application
-
-
-
-\## Installation
-
-
+## Installation
 
 Clone the repository and navigate into the project directory:
 
-
-
 ```bash
-
 git clone https://github.com/rnk1708/OrangeHRM-Playwright-Automation.git
-
 cd OrangeHRM-Playwright-Automation
-
 ```
-
-
 
 Install the project dependencies:
 
-
-
 ```bash
-
 npm ci
-
 ```
-
-
 
 Install the Playwright browsers if they are not already installed:
 
-
-
 ```bash
-
 npx playwright install
-
 ```
 
+## Running the Tests
 
-
-\## Running the Tests
-
-
-
-Run the entire suite in Chromium with a single worker:
-
-
+Run the full suite in Chromium with a single worker:
 
 ```bash
-
 npx playwright test --project=chromium --workers=1
-
 ```
-
-
 
 Run an individual module:
 
-
-
 ```bash
-
 npx playwright test tests/login.spec.js --project=chromium --workers=1
-
 npx playwright test tests/admin.spec.js --project=chromium --workers=1
-
 npx playwright test tests/recruitment.spec.js --project=chromium --workers=1
-
 npx playwright test tests/myInfo.spec.js --project=chromium --workers=1
-
 ```
-
-
 
 Run tests by title or tag:
 
-
-
 ```bash
-
 npx playwright test --project=chromium --workers=1 --grep MI01
-
 npx playwright test --project=chromium --workers=1 --grep "@Recruitment"
-
 ```
-
-
 
 Run all configured browser projects:
 
-
-
 ```bash
-
 npx playwright test
-
 ```
 
-
-
-\## Reports
-
-
+## Reports
 
 The Playwright configuration includes:
 
-
-
-\- List reporter for execution output in the terminal
-
-\- HTML reporter for a detailed browser test report
-
-\- Allure Playwright reporter for Allure result files
-
-\- Screenshots, traces, and videos for failed tests, according to the configured retention settings
-
-
+- List reporter for terminal execution output
+- HTML reporter for a detailed browser test report
+- Allure Playwright reporter for Allure result files
+- Screenshots, traces, and videos for failed tests, according to the configured retention settings
 
 Open the Playwright HTML report after execution:
 
-
-
 ```bash
-
 npx playwright show-report
-
 ```
-
-
 
 Allure results are written to `allure-results`. Generating and opening an Allure HTML report requires the Allure command-line tool to be available.
 
-
-
-\## Current Test Status
-
-
-
-The tests have passed in individual module runs, but the full suite has shown intermittent failures during combined execution.
-
-
-
-A recent full Chromium run reported:
-
-
-
-\- 25 passed
-
-\- 4 failed
-
-\- 4 skipped
-
-
-
-Subsequent focused repeat runs of MI01 and R03 passed all three repetitions individually. The root causes of the intermittent full-suite failures remain under investigation.
-
-
-
-The four Admin `test.fixme` cases remain skipped. Results may also vary because the project uses a public demo application that is outside the project's control.
-
-
-
-\## Project Scope and Limitations
-
-
+## Project Scope and Limitations
 
 This is a learning and portfolio project intended to demonstrate automation framework design, reusable page objects, data-driven testing, test reporting, and version control.
 
+The public demo application's availability, performance, and data can change independently of this project. Execution results should therefore be reported with their date, browser, command, and actual pass/fail/skip counts. The latest recorded result is listed above.
 
+## Future Improvements
 
-The public demo application's availability, performance, and data can change. The tests should therefore be evaluated against their execution results rather than assumed to pass consistently in every environment.
+- Keep the current 28-pass / 1-fail / 4-skip execution as the documented baseline.
+- Review the L01 availability-check failure separately before making any further shared framework or navigation changes.
+- Improve test-data isolation and cleanup for scenarios that create records.
+- Continue validating Jenkins execution and reporting with actual pipeline runs.
 
+## Author
 
+**Ronak Maheria**
 
-\## Future Improvements
-
-
-
-\- Investigate intermittent failures in full-suite execution
-
-\- Improve test-data isolation and cleanup for scenarios that create records
-
-\- Integrate automated execution with Jenkins
-
-\- Review and refine reporting and continuous integration practices
-
-
-
-\## Author
-
-
-
-\*\*Ronak Maheria\*\*
-
-
-
-GitHub: \[@rnk1708](https://github.com/rnk1708)
-
-
-
+GitHub: [@rnk1708](https://github.com/rnk1708)
