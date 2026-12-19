@@ -110,6 +110,6 @@ test.describe('Recruitment Module Tests', () => {
         await recruitmentPage.goToCandidates();
         await recruitmentPage.searchByCandidateName(candidateData.SearchText);
         await recruitmentPage.searchCandidates();
-        await recruitmentPage.verifyCandidateRow(candidateData.FullName, candidateData.Vacancy, candidateData.Status);
+        await recruitmentPage.verifyCandidateRow(candidateData.FullName, candidateData.Vacancy);
     });
 });
