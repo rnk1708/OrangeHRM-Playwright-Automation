@@ -6,7 +6,13 @@ const addHooks = (test) => {
         console.log('||||||| OrangeHRM test execution started..... |||||||||');
     });
 
-    test.beforeEach(async ({ loginPage }) => {
+    test.beforeEach(async ({ loginPage }, testInfo) => {
+
+        // L01 is the application availability test, so it owns its navigation.
+        if (testInfo.title.includes('L01 - Verify Login Page Availability')) {
+            return;
+        }
+
         console.log('Opening Application ....');
         await loginPage.navigate(AppConstants.BASE_URL);
     });
