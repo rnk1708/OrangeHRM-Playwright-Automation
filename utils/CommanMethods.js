@@ -68,7 +68,9 @@ class CommanMethods {
     }
 
     static async navigate(page, url, options = {}) {
-        return await page.goto(url, { timeout: 60000, waitUntil: 'domcontentloaded', ...options });
+        // Wait for the document response, not every DOM parsing/resource event.
+        // Page objects perform their own UI-ready assertions after navigation.
+        return await page.goto(url, { timeout: 30000, waitUntil: 'commit', ...options });
     }
 
     static async reload(page, options = {}) {
