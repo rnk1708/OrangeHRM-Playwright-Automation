@@ -35,6 +35,24 @@ class LoginPage {
         }
     }
 
+    async ensureLoginPageReady(url) {
+        const currentURL = this.page.url();
+        const isLoginURL = currentURL.includes('/auth/login');
+        const isUsernameVisible = await this.username.isVisible().catch(() => false);
+
+        if (isLoginURL && isUsernameVisible) {
+            return;
+        }
+
+        console.warn(
+            'Login page is not ready. Current URL: ' +
+            currentURL +
+            '. Navigating to the login page again.'
+        );
+
+        await this.navigate(url);
+    }
+
     async reload() {
         await CommanMethods.reload(this.page);
         await CommanMethods.checkTextBoxEnabled(this.username, 20000);
