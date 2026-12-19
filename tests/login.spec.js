@@ -24,6 +24,10 @@ test('L01 - Verify Login Page Availability', async ({ loginPage }) => {
     // L02
     test('L02 - Verify Login Page Controls and Password Masking', async ({ loginPage }) => {
 
+        // Re-check readiness at the test boundary in case the public demo
+        // changed state immediately after the shared beforeEach navigation.
+        await loginPage.ensureLoginPageReady(AppConstants.BASE_URL);
+
         await expect(loginPage.username).toBeVisible();
         await expect(loginPage.password).toBeVisible();
         await expect(loginPage.loginButton).toBeVisible();
