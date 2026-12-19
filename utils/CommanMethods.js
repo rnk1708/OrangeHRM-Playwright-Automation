@@ -68,7 +68,7 @@ class CommanMethods {
     }
 
     static async navigate(page, url, options = {}) {
-        await page.goto(url, { timeout: 60000, waitUntil: 'domcontentloaded', ...options });
+        return await page.goto(url, { timeout: 60000, waitUntil: 'domcontentloaded', ...options });
     }
 
     static async reload(page, options = {}) {
